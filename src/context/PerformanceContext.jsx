@@ -8,34 +8,34 @@ export const TIERS = {
   LOW: "LOW",
 };
 
-// Settings for each tier
+// Settings for each tier (balanced for silky 60 FPS across laptops & phones)
 const SETTINGS = {
   [TIERS.HIGH]: {
-    dpr: [1, 2], // Allow up to 2x pixel density
-    shadows: true, // Enable shadows
+    dpr: [1, 1.5], // Crisp while avoiding 4x fillrate penalty on HiDPI displays
+    shadows: false, // Scene uses baked/meshBasic lighting — real-time shadows unused
     antialias: true,
     powerPreference: "high-performance",
     physicsStep: 1 / 60,
     textureQuality: "high",
-    particleCount: 1.0, // 100% particles
+    particleCount: 0.85,
   },
   [TIERS.MEDIUM]: {
-    dpr: [1, 1.5], // Cap at 1.5x on mobile to balance quality and GPU fillrate
-    shadows: false, // Disable shadows for better mobile performance
+    dpr: [1, 1.25],
+    shadows: false,
     antialias: true,
     powerPreference: "default",
     physicsStep: 1 / 60,
     textureQuality: "medium",
-    particleCount: 0.6, // 60% particles
+    particleCount: 0.55,
   },
   [TIERS.LOW]: {
-    dpr: [0.8, 1], // Minimum 0.8x pixel density to avoid extreme pixelation
-    shadows: false, // Disable shadows completely
-    antialias: false, // Disable AA to maximize FPS
+    dpr: [0.8, 1],
+    shadows: false,
+    antialias: false,
     powerPreference: "low-power",
-    physicsStep: 1 / 45, // Slower physics updates if needed
+    physicsStep: 1 / 45,
     textureQuality: "low",
-    particleCount: 0.3, // 30% particles
+    particleCount: 0.3,
   },
 };
 

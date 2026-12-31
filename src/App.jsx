@@ -129,8 +129,7 @@ function AppContent() {
                 antialias: settings.antialias,
                 alpha: false,
                 powerPreference: settings.powerPreference,
-                localClippingEnabled: true,
-                failIfMajorPerformanceCaveat: true
+                localClippingEnabled: true
               }}
               dpr={settings.dpr}
               shadows={settings.shadows}

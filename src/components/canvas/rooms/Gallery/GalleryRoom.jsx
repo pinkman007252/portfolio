@@ -305,6 +305,7 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     const cityTexture = useTexture('/textures/gallery/miastotlo.webp');
     const birdTexture = useTexture('/textures/gallery/bird_gray.webp');
     const clothespinTexture = useTexture('/textures/gallery/klamerka.webp');
+    const thresholdTexture = useTexture('/textures/corridor/texturadoprogow.webp');
 
     useEffect(() => {
         if (floorTexture) {
@@ -318,7 +319,13 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
             railingTexture.repeat.set(7, 1);
             railingTexture.needsUpdate = true;
         }
-    }, [floorTexture, railingTexture]);
+        if (thresholdTexture) {
+            thresholdTexture.colorSpace = THREE.SRGBColorSpace;
+            thresholdTexture.wrapS = thresholdTexture.wrapT = THREE.RepeatWrapping;
+            thresholdTexture.repeat.set(15 / 2.524, 1);
+            thresholdTexture.needsUpdate = true;
+        }
+    }, [floorTexture, railingTexture, thresholdTexture]);
 
     const materials = useMemo(() => {
         const floorMat = new THREE.MeshBasicMaterial({ map: floorTexture,
@@ -328,22 +335,14 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
         return {
             floor: floorMat,
             rope: new THREE.MeshBasicMaterial({ color: '#666666', roughness: 1 }),
-            threshold: new THREE.MeshBasicMaterial({ color: '#e0e0e0', 
-                map: (() => {
-                    // Use existing baseboard texture logic if available, or load new
-                    // Since we don't have it loaded here, let's load it or borrow it
-                    // Better to load it cleanly here
-                    const t = new THREE.TextureLoader().load('/textures/corridor/texturadoprogow.webp');
-                    t.colorSpace = THREE.SRGBColorSpace;
-                    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-                    t.repeat.set(15 / 2.524, 1); // 15 width / ~2.5 unit per tile
-                    return t; })(),
+            threshold: new THREE.MeshBasicMaterial({ color: '#e0e0e0',
+                map: thresholdTexture,
                 roughness: 0.9,
                 metalness: 0,
                 side: THREE.DoubleSide
             })
         };
-    }, [floorTexture]);
+    }, [floorTexture, thresholdTexture]);
 
     const curve = useMemo(() => {
         return new THREE.CatmullRomCurve3([

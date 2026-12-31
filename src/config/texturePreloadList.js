@@ -98,14 +98,7 @@ export const UI_TEXTURES = [
     '/images/avatar-thinking.webp',
     '/images/avatar-hero.webp',
     '/textures/corridor/avatar_anim/1.webp',
-    '/textures/corridor/avatar_anim/2.webp',
-    '/textures/corridor/avatar_anim/3.webp',
-    '/textures/corridor/avatar_anim/4.webp',
     '/textures/corridor/avatar_anim/5.webp',
-    '/textures/corridor/avatar_anim/6.webp',
-    '/textures/corridor/avatar_anim/7.webp',
-    '/textures/corridor/avatar_anim/8.webp',
-    '/textures/corridor/avatar_anim/9.webp',
 ];
 
 // ============================================
@@ -128,14 +121,10 @@ export const GALLERY_TEXTURES = [
     '/textures/gallery/tylkartki_painted.webp',
     '/textures/gallery/przyciskdotylukartki.webp',
     '/textures/gallery/przyciskdotylukartki_painted.webp',
-    // Tech stack logos
+    // Tech stack logos (only actively used logos)
     '/textures/gallery/csslogo.webp',
-    '/textures/gallery/elementorlogo.webp',
-    '/textures/gallery/firebaselogo.webp',
     '/textures/gallery/htmllogo.webp',
     '/textures/gallery/jslogo.webp',
-    '/textures/gallery/netlifylogo.webp',
-    '/textures/gallery/phplogo.webp',
     '/textures/gallery/reactlogo.webp',
     '/textures/gallery/tailwindlogo.webp',
     '/textures/gallery/wordpresslogo.webp',

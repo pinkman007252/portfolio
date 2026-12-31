@@ -90,11 +90,16 @@ const StaticCloud = ({ position, scale, opacity, textureIndex, driftSpeed, initi
     const width = 2.5 * scale;
     const height = width / aspectRatio;
 
+    // Precompute offset quaternion once (avoids allocating Euler+Quaternion per cloud every frame!)
+    const offsetQuaternion = useMemo(
+        () => new THREE.Quaternion().setFromEuler(new THREE.Euler(rotationOffset[0], rotationOffset[1], rotationOffset[2])),
+        [rotationOffset[0], rotationOffset[1], rotationOffset[2]]
+    );
+
     useFrame(({ camera, clock }) => {
         if (!meshRef.current) return;
 
         // Continuous linear movement from right to left with looping
-        // initialOffset zapewnia że każda chmura startuje w innym miejscu
         const time = clock.getElapsedTime();
         const progress = ((time * driftSpeed + initialOffset) % (totalDistance + 10)) - 5;
         const currentX = startX - progress;
@@ -103,9 +108,7 @@ const StaticCloud = ({ position, scale, opacity, textureIndex, driftSpeed, initi
         meshRef.current.position.y = basePosition.current[1];
         meshRef.current.position.z = basePosition.current[2];
 
-        // Billboard - always face camera with rotation offset
-        const offsetRotation = new THREE.Euler(rotationOffset[0], rotationOffset[1], rotationOffset[2]);
-        const offsetQuaternion = new THREE.Quaternion().setFromEuler(offsetRotation);
+        // Billboard - always face camera with cached rotation offset
         meshRef.current.quaternion.copy(camera.quaternion).multiply(offsetQuaternion);
     });
 

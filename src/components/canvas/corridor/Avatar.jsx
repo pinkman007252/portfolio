@@ -23,37 +23,33 @@ const Avatar = ({ position = [10, -20, 30] }) => {
     const targetDodgeX = useRef(0);
     const worldPosVec = useRef(new THREE.Vector3());
 
-    // --- FRAME-BY-FRAME ANIMATION (PING-PONG) ---
-    const TOTAL_FRAMES = 9;
-    const framePaths = Array.from({ length: TOTAL_FRAMES }, (_, i) => `/textures/corridor/avatar_anim/${i + 1}.webp`);
-
-    // Load all texture frames
-    const textures = useTexture(framePaths);
+    // --- SMOOTH 2-FRAME WAVE ANIMATION (ZERO GPU RECOMPILE, ~90% LESS VRAM) ---
+    const textures = useTexture([
+        '/textures/corridor/avatar_anim/1.webp',
+        '/textures/corridor/avatar_anim/5.webp',
+    ]);
 
     // Animation control refs
-    // start at index 0 (which refers to 1.webp)
     const currentFrame = useRef(0);
-    const isReversing = useRef(false);
     const frameTimer = useRef(0);
 
     // Apply color space and calculate dimensions once
     useEffect(() => {
-        textures.forEach(tex => tex.colorSpace = THREE.SRGBColorSpace);
+        textures.forEach((tex) => {
+            tex.colorSpace = THREE.SRGBColorSpace;
+        });
 
         if (textures[0] && textures[0].image) {
             const aspectRatio = textures[0].image.width / textures[0].image.height;
-            const baseHeight = 2.3; // Fixed size
+            const baseHeight = 2.3;
             setDimensions({
                 width: baseHeight * aspectRatio,
                 height: baseHeight
             });
         }
 
-        // Set initial texture to avoid white flash, but don't bind it declaratively 
-        // to prevent React from overwriting our useFrame mutations
         if (meshRef.current && textures[currentFrame.current]) {
             meshRef.current.material.map = textures[currentFrame.current];
-            meshRef.current.material.needsUpdate = true;
         }
     }, [textures]);
 
@@ -85,38 +81,14 @@ const Avatar = ({ position = [10, -20, 30] }) => {
         groupRef.current.position.x = position[0] + dodgeX.current;
         groupRef.current.position.y = position[1];
 
-        // === FRAME ANIMATION LOGIC (GENTLE HAND WAVE PING-PONG) ===
-        // Smooth, relaxed wave speed with our 2 crisp keyframes (1-4 upright, 5-9 outward)
-        const FPS = 14;
-        const frameDuration = 1 / FPS;
-
-        frameTimer.current += delta;
+        // === GENTLE HAND WAVE (no material.needsUpdate inside useFrame!) ===
+        const frameDuration = 0.42; // Calm, warm ~1.2 full waves/sec
+        frameTimer.current += Math.min(delta, 0.1);
 
         if (frameTimer.current >= frameDuration) {
-            frameTimer.current = 0; // Reset timer
-
-            // Jesteśmy na ostatniej (od prawej)? To machamy do lewej
-            if (currentFrame.current >= TOTAL_FRAMES - 1) {
-                isReversing.current = true;
-            }
-            // Jesteśmy na indeksie 0 (czyli 1.webp)? To machamy z powrotem do prawej
-            else if (currentFrame.current <= 0) {
-                isReversing.current = false;
-            }
-
-            // Przejście klatki
-            if (isReversing.current) {
-                currentFrame.current -= 1;
-            } else {
-                currentFrame.current += 1;
-            }
-
-            // Zabezpieczenie przed błędem indeksu (nie schodzimy poniżej 0)
-            const safeIndex = Math.max(0, Math.min(TOTAL_FRAMES - 1, currentFrame.current));
-
-            // Aplikacja tekstury
-            meshRef.current.material.map = textures[safeIndex];
-            meshRef.current.material.needsUpdate = true;
+            frameTimer.current = 0;
+            currentFrame.current = currentFrame.current === 0 ? 1 : 0;
+            meshRef.current.material.map = textures[currentFrame.current];
         }
     });
 
